@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recarga Milenar • Ranking dos Clãs</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131823;
+      --surface-2: #1a2130;
+      --surface-3: #222b3d;
+      --border: #2a3449;
+      --text: #e6edf7;
+      --text-muted: #8b9bb4;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --primary: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --gold: #fbbf24;
+      --silver: #cbd5e1;
+      --bronze: #d97706;
+      --radius: 12px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    body:not(.is-admin) .admin-only {
+      display: none !important;
+    }
+
+    header {
+      background: linear-gradient(180deg, #111622 0%, #0b0e14 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 { font-size: 1.12rem; font-weight: 700; }
+    .brand span { font-size: 0.78rem; color: var(--text-muted); display: block; }
+
+    .countdown-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: var(--accent-soft);
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+
+    .countdown-pill.ended {
+      background: var(--danger-soft);
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .countdown-pill.upcoming {
+      background: var(--primary-soft);
+      color: #60a5fa;
+      border-color: rgba(59, 130, 246, 0.4);
+    }
+
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    button:hover { background: var(--surface-3); border-color: #3b4966; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.btn-accent { background: var(--accent); color: #0b0e14; border-color: var(--accent); }
+    button.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.btn-success { background: var(--success-soft); color: var(--success); border-color: rgba(16, 185, 129, 0.35); }
+    button.btn-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(239, 68, 68, 0.35); }
+    button.btn-sm { padding: 5px 10px; font-size: 0.76rem; }
+
+    .container { max-width: 1360px; margin: 0 auto; padding: 20px 24px 40px; }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .filter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .filter-controls label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .filter-controls select,
+    .filter-controls input {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    .filter-controls select:focus,
+    .filter-controls input:focus {
+      border-color: var(--accent);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 22px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { color: var(--text); background: var(--surface); }
+    .tab-btn.active { background: var(--surface-2); color: var(--accent); border-color: var(--border); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label { font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+    .kpi-value { font-size: 1.45rem; font-weight: 700; color: var(--text); }
+    .kpi-value.accent { color: var(--accent); }
+    .kpi-value.success { color: var(--success); }
+    .kpi-value.primary { color: var(--primary); }
+    .kpi-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 3px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title { font-size: 1rem; font-weight: 700; }
+    .card-desc { font-size: 0.8rem; color: var(--text-muted); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 13px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+
+    input, select, textarea {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 210px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 11px 13px; text-align: left; border-bottom: 1px solid var(--border); }
+    th {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .center { text-align: center; }
+
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 600; }
+    .badge-gold { background: var(--accent-soft); color: var(--gold); border: 1px solid rgba(251, 191, 36, 0.35); }
+    .badge-silver { background: rgba(203, 213, 225, 0.14); color: var(--silver); border: 1px solid rgba(203, 213, 225, 0.35); }
+    .badge-bronze { background: rgba(217, 119, 6, 0.16); color: #f59e0b; border: 1px solid rgba(217, 119, 6, 0.38); }
+    .badge-blue { background: var(--primary-soft); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .badge-green { background: var(--success-soft); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-red { background: var(--danger-soft); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .badge-muted { background: var(--surface-3); color: var(--text-muted); }
+
+    .podium-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .podium-card {
+      background: linear-gradient(145deg, rgba(26, 33, 48, 0.92), rgba(19, 24, 35, 0.95));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .podium-card.rank-1 {
+      border-color: rgba(251, 191, 36, 0.6);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(19, 24, 35, 0.96));
+    }
+
+    .podium-card.rank-2 {
+      border-color: rgba(203, 213, 225, 0.5);
+      background: linear-gradient(135deg, rgba(203, 213, 225, 0.10), rgba(19, 24, 35, 0.96));
+    }
+
+    .podium-card.rank-3 {
+      border-color: rgba(217, 119, 6, 0.55);
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.12), rgba(19, 24, 35, 0.96));
+    }
+
+    .trophy-stage {
+      width: 96px;
+      height: 124px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .trophy-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      mix-blend-mode: screen;
+      filter: contrast(1.08) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+    }
+
+    .trophy-fallback-svg {
+      width: 78px;
+      height: 98px;
+    }
+
+    .podium-info { flex: 1; min-width: 0; }
+
+    .podium-clan {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      margin: 6px 0 10px;
+    }
+
+    .podium-stats { display: flex; flex-direction: column; gap: 4px; font-size: 0.86rem; }
+    .podium-stat-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    .empty-state { text-align: center; padding: 32px 18px; color: var(--text-muted); font-size: 0.88rem; }
+
+    .mobile-ranking-list { display: none; flex-direction: column; gap: 12px; }
+
+    .mobile-rank-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .mobile-rank-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .mobile-rank-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .mobile-stat-label { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; }
+    .mobile-stat-val { font-size: 0.92rem; font-weight: 700; margin-top: 2px; }
+
+    @media (max-width: 760px) {
+      .container { padding: 14px 12px 32px; }
+      header { padding: 12px 14px; }
+      .desktop-ranking-wrap { display: none; }
+      .mobile-ranking-list { display: flex; }
+      .podium-grid { grid-template-columns: 1fr; }
+      .trophy-stage { width: 84px; height: 110px; }
+    }
+
+    .sync-pill {
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface-3);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    .split-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
+    @media (max-width: 960px) { .split-2 { grid-template-columns: 1fr; } }
+
+    .helper-hint { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-badge">⚡</div>
+      <div>
+        <div class="brand-title-row">
+          <h1 id="headerEditionTitle">Recarga Milenar - Dezembro (04/12/2026 até 14/12/2026)</h1>
+          <span class="countdown-pill" id="eventCountdown">⏳ Encerra em: ...</span>
+        </div>
+        <span id="headerEditionDates">Início: 04/12/2026 às 00:00:01 • Encerramento: 14/12/2026 às 23:59:59</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="sync-pill admin-only" id="syncStatus">⏳ Carregando...</span>
+      <button onclick="fetchFromSheets()">🔄 Atualizar</button>
+      <button class="btn-success admin-only" onclick="copyWhatsappRanking()">📋 Copiar Ranking</button>
+      <button id="btnAdminToggle" onclick="toggleAdminMode()">🔒 Modo Admin</button>
+      <button class="btn-danger admin-only" onclick="resetWeekData()">🗑️ Zerar Semana</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="filter-bar">
+    <div class="filter-controls">
+      <label for="campaignFilter">🎯 Campanha / Mês:</label>
+      <select id="campaignFilter" onchange="onCampaignFilterChange()">
+      </select>
+
+      <input
+        type="text"
+        id="campaignSearchInput"
+        placeholder="Buscar campanha ou mês (ex: dezembro, janeiro)..."
+        oninput="onCampaignSearchInput()"
+        style="min-width: 220px; flex: 1; max-width: 340px;"
+      />
+    </div>
+    <span class="badge badge-muted" id="activeCampaignBadge">Campanha selecionada</span>
+  </div>
+
+  <div class="kpi-grid admin-only">
+    <div class="kpi-card">
+      <div class="kpi-label">Valor Registrado (R$)</div>
+      <div class="kpi-value success" id="kpiValor">R$ 0,00</div>
+      <div class="kpi-sub">Soma das operações da campanha</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Créditos Registrados</div>
+      <div class="kpi-value accent" id="kpiCreditos">0</div>
+      <div class="kpi-sub">Créditos válidos + bônus</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Gold Previsto (Cofre)</div>
+      <div class="kpi-value" id="kpiGold">0</div>
+      <div class="kpi-sub" id="kpiGoldRule">Conforme regra configurada</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Drops Previstos</div>
+      <div class="kpi-value primary" id="kpiDrops">0</div>
+      <div class="kpi-sub" id="kpiDropsRule">Blocos completos atingidos</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Clãs Pontuando / Operações</div>
+      <div class="kpi-value" id="kpiMeta">0 / 0</div>
+      <div class="kpi-sub">Clãs com recarga / Lançamentos</div>
+    </div>
+  </div>
+
+  <nav class="tabs admin-only">
+    <button class="tab-btn active" data-tab="tab-ranking" onclick="switchTab('tab-ranking', this)">🏆 Ranking & Cofre</button>
+    <button class="tab-btn" data-tab="tab-campanhas" onclick="switchTab('tab-campanhas', this)">🎯 Campanhas</button>
+    <button class="tab-btn" data-tab="tab-extrato" onclick="switchTab('tab-extrato', this)">📑 Extrato de Recargas</button>
+    <button class="tab-btn" data-tab="tab-lancamentos" onclick="switchTab('tab-lancamentos', this)">➕ Lançar Recarga</button>
+    <button class="tab-btn" data-tab="tab-clas" onclick="switchTab('tab-clas', this)">🛡️ Clãs</button>
+    <button class="tab-btn" data-tab="tab-config" onclick="switchTab('tab-config', this)">⚙️ Configurações & WhatsApp</button>
+  </nav>
+
+  <section id="tab-ranking" class="tab-panel active">
+    <div class="podium-grid" id="podiumContainer"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Ranking Geral dos Clãs</div>
+          <div class="card-desc">Apenas clãs que recarregaram • Tabela no PC e cartões verticais no celular</div>
+        </div>
+      </div>
+
+      <div class="table-wrap desktop-ranking-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Posição</th>
+              <th>Clã</th>
+              <th class="num admin-only">Operações</th>
+              <th class="num admin-only">Valor (R$)</th>
+              <th class="num">Créditos</th>
+              <th class="num">Gold</th>
+              <th class="num">Drops</th>
+            </tr>
+          </thead>
+          <tbody id="rankingTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="mobile-ranking-list" id="mobileRankingList"></div>
+    </div>
+  </section>
+
+  <section id="tab-campanhas" class="tab-panel admin-only">
+    <div class="split-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Criar Nova Campanha (Mês / Edição)</div>
+            <div class="card-desc">Inicia sempre às 00:00:01 do dia inicial e encerra às 23:59:59 do dia final</div>
+          </div>
+        </div>
+        <form onsubmit="addCampaign(event)">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="campName">Nome da Campanha / Mês *</label>
+              <input type="text" id="campName" placeholder="Ex: Recarga Milenar - Janeiro" required />
+            </div>
+            <div class="form-group">
+              <label for="campStart">Data Inicial (00:00:01) *</label>
+              <input type="date" id="campStart" required />
+            </div>
+            <div class="form-group">
+              <label for="campEnd">Data Final (23:59:59) *</label>
+              <input type="date" id="campEnd" required />
+            </div>
+          </div>
+          <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
+            <button type="submit" class="btn-accent">🎯 Salvar Campanha</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Campanhas Cadastradas</div>
+            <div class="card-desc">Selecione qual campanha fica ativa por padrão ao abrir o ranking</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Campanha</th>
+                <th>Período (00:00:01 → 23:59:59)</th>
+                <th class="center">Status</th>
+                <th class="center">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="campaignsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-extrato" class="tab-panel admin-only">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Extrato da Campanha / Filtro</div>
+          <div class="card-desc">Pesquise por sigla de clã (ex: CDZ, CBK, NEW), nick, e-mail ou observação</div>
+        </div>
+        <button class="btn-primary btn-sm" onclick="exportCSV()">⬇️ Exportar CSV</button>
+      </div>
+
+      <div class="form-grid" style="margin-bottom: 16px;">
+        <div class="form-group">
+          <label for="filterBusca">Buscar Sigla (CDZ, CBK...), Nick ou Obs</label>
+          <input type="text" id="filterBusca" placeholder="Ex: cdz, cbk, nick..." oninput="renderExtrato()" />
+        </div>
+        <div class="form-group">
+          <label for="filterCla">Filtrar por Sigla do Clã</label>
+          <select id="filterCla" onchange="renderExtrato()">
+            <option value="ALL">Todas as Siglas</option>
+            <option value="NONE">Sem Clã / Avulso</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="filterTipo">Tipo de Operação</label>
+          <select id="filterTipo" onchange="renderExtrato()">
+            <option value="ALL">Todos os Tipos</option>
+            <option value="Recarga normal">Recarga normal</option>
+            <option value="Recarga promocional">Recarga promocional</option>
+            <option value="Mercado Negro">Mercado Negro</option>
+            <option value="Ajuste / Bônus manual">Ajuste / Bônus manual</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="filterData">Filtrar por Data</label>
+          <input type="date" id="filterData" onchange="renderExtrato()" />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Data</th>
+              <th>Nick</th>
+              <th>Sigla</th>
+              <th>Tipo</th>
+              <th class="num">Valor (R$)</th>
+              <th class="num">Créditos</th>
+              <th>Bônus</th>
+              <th>Observações</th>
+              <th class="center">Ação</th>
+            </tr>
+          </thead>
+          <tbody id="extratoTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-lancamentos" class="tab-panel admin-only">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Novo Lançamento de Recarga</div>
+          <div class="card-desc">E-mail obrigatório; se deixar o Nick vazio, ele preenche com o E-mail automaticamente</div>
+        </div>
+        <button type="button" class="btn-sm" onclick="repeatLastRecharge()">♻️ Repetir Último</button>
+      </div>
+      <form id="rechargeForm" onsubmit="addRecharge(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="recData">Data *</label>
+            <input type="date" id="recData" required />
+          </div>
+          <div class="form-group">
+            <label for="recEmail">E-mail *</label>
+            <input type="text" id="recEmail" placeholder="jogador@email.com" oninput="syncNickPlaceholder()" required />
+          </div>
+          <div class="form-group">
+            <label for="recNick">Nick (opcional)</label>
+            <input type="text" id="recNick" placeholder="Se vazio, usa o e-mail" />
+            <span class="helper-hint">Fica vazio? Assume o e-mail na hora de salvar.</span>
+          </div>
+          <div class="form-group">
+            <label for="recClaSearch">Buscar Clã por Sigla ou Nome</label>
+            <input type="text" id="recClaSearch" placeholder="Digite ex: cdz, cbk, new..." oninput="filterClanSelect()" />
+          </div>
+          <div class="form-group">
+            <label for="recCla">Clã Selecionado</label>
+            <select id="recCla">
+              <option value="">Sem Clã / Avulso</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="recTipo">Tipo de Operação</label>
+            <select id="recTipo" onchange="handleOperationTypeChange()">
+              <option value="Recarga normal">Recarga normal</option>
+              <option value="Recarga promocional">Recarga promocional</option>
+              <option value="Mercado Negro">Mercado Negro (sem bônus)</option>
+              <option value="Ajuste / Bônus manual">Ajuste / Bônus manual</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="recValor">Valor (R$) *</label>
+            <input type="number" id="recValor" step="0.01" min="0" placeholder="0,00" oninput="autoCalcCredits()" required />
+          </div>
+          <div class="form-group">
+            <label for="recCreditos">Créditos Recebidos *</label>
+            <input type="number" id="recCreditos" step="1" min="0" placeholder="0" required />
+          </div>
+          <div class="form-group">
+            <label for="recBonus">Status do Bônus</label>
+            <select id="recBonus">
+              <option value="Calculado pela regra">Calculado pela regra</option>
+              <option value="Informado manualmente">Informado manualmente</option>
+              <option value="Sem bônus (Mercado Negro)">Sem bônus (Mercado Negro)</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="recObs">Observações</label>
+            <input type="text" id="recObs" placeholder="Comprovante ou observação..." />
+          </div>
+        </div>
+        <div style="margin-top: 16px; display: flex; gap: 10px; justify-content: flex-end;">
+          <button type="submit" class="btn-accent" id="btnSubmitRecharge">☁️ Salvar na Planilha</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="tab-clas" class="tab-panel admin-only">
+    <div class="split-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Cadastrar Novo Clã</div>
+            <div class="card-desc">No ranking e nos resumos será exibida apenas a sigla (ex: NEW, CDZ, CBK)</div>
+          </div>
+        </div>
+        <form onsubmit="addClan(event)">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="clanName">Nome / Sigla do Clã *</label>
+              <input type="text" id="clanName" placeholder="Ex: Nexus Elite Warriors | NEW ou apenas NEW" required />
+            </div>
+            <div class="form-group">
+              <label for="clanLeader">Líder (opcional)</label>
+              <input type="text" id="clanLeader" placeholder="Nick do líder" />
+            </div>
+            <div class="form-group">
+              <label for="clanActive">Ativo nesta semana?</label>
+              <select id="clanActive">
+                <option value="Sim">Sim</option>
+                <option value="Não">Não</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
+            <button type="submit" class="btn-accent">🛡️ Adicionar Clã</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Clãs Cadastrados</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sigla</th>
+                <th>Cadastro Original</th>
+                <th class="center">Ativo</th>
+                <th class="center">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="clansTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-config" class="tab-panel admin-only">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Regras & Modelo WhatsApp</div>
+        </div>
+      </div>
+      <form onsubmit="saveConfig(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="cfgCreditsPerReal">Créditos base por R$ 1,00</label>
+            <input type="number" id="cfgCreditsPerReal" step="0.1" min="0" required />
+          </div>
+          <div class="form-group">
+            <label for="cfgPromoMultiplier">Multiplicador Promoção</label>
+            <input type="number" id="cfgPromoMultiplier" step="0.05" min="1" required />
+          </div>
+          <div class="form-group">
+            <label for="cfgBlockCredits">Créditos por Bloco</label>
+            <input type="number" id="cfgBlockCredits" step="1" min="1" required />
+          </div>
+          <div class="form-group">
+            <label for="cfgGoldPerBlock">Gold por Bloco</label>
+            <input type="number" id="cfgGoldPerBlock" step="100" min="0" required />
+          </div>
+          <div class="form-group">
+            <label for="cfgDropsPerBlock">Drops por Bloco</label>
+            <input type="number" id="cfgDropsPerBlock" step="1" min="0" required />
+          </div>
+          <div class="form-group full">
+            <label for="cfgWhatsappTemplate">Texto Base para WhatsApp (use {periodo} e {ranking_clas})</label>
+            <textarea id="cfgWhatsappTemplate"></textarea>
+            <span class="helper-hint">Variáveis disponíveis: <code>{periodo}</code>, <code>{ranking_clas}</code>, <code>{edicao}</code>, <code>{total_creditos}</code>, <code>{total_gold}</code>, <code>{total_drops}</code>.</span>
+          </div>
+        </div>
+        <div style="margin-top: 18px; display: flex; gap: 10px; justify-content: flex-end;">
+          <button type="button" onclick="restoreDefaultWhatsappTemplate()">↩️ Restaurar Modelo Base</button>
+          <button type="submit" class="btn-primary">💾 Salvar na Planilha</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbzo-3jMp4lrPokW0RWhMKWTEUJrIr8Id6txlDcocVnUWmTbSfT7sw7-3HhdCSKF4Lrl/exec";
+  const CACHE_KEY = "recarga_milenar_cache_v10";
+
+  const DEFAULT_CAMPAIGNS = [
+    {
+      id: "camp_2026_12",
+      name: "Recarga Milenar - Dezembro",
+      start: "2026-12-04",
+      end: "2026-12-14",
+      isActive: true
+    }
+  ];
+
+  const TROPHY_ASSETS = {
+    1: { src: "trofeu-ouro.png", badgeClass: "badge-gold", label: "1º Lugar", color: "#fbbf24" },
+    2: { src: "trofeu-prata.png", badgeClass: "badge-silver", label: "2º Lugar", color: "#cbd5e1" },
+    3: { src: "trofeu-bronze.png", badgeClass: "badge-bronze", label: "3º Lugar", color: "#d97706" }
+  };
+
+  function getTrophyVisual(pos) {
+    const asset = TROPHY_ASSETS[pos];
+    if (!asset) return "";
+    return `
+      <div class="trophy-stage">
+        <img
+          src="${asset.src}"
+          alt="Taça ${asset.label}"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+        />
+        <svg class="trophy-fallback-svg" style="display:none;" viewBox="0 0 80 100" fill="none">
+          <path d="M22 14H58V34C58 45 50 53 40 53C30 53 22 45 22 34V14Z" fill="${asset.color}" fill-opacity="0.9"/>
+          <path d="M22 20H12C12 32 17 38 24 40" stroke="${asset.color}" stroke-width="4" stroke-linecap="round"/>
+          <path d="M58 20H68C68 32 63 38 56 40" stroke="${asset.color}" stroke-width="4" stroke-linecap="round"/>
+          <rect x="35" y="53" width="10" height="17" fill="${asset.color}"/>
+          <rect x="24" y="70" width="32" height="8" rx="3" fill="${asset.color}"/>
+          <rect x="18" y="78" width="44" height="10" rx="4" fill="#1e293b" stroke="${asset.color}" stroke-width="2"/>
+        </svg>
+      </div>
+    `;
+  }
+
+  const DEFAULT_WHATSAPP_TEMPLATE = `💎 *RANKING DE CLÃS + RECARGA MILENAR!* 💎
+
+📅 *Período:* {periodo}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🏆 *RANKING DE CLÃS*
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+{ranking_clas}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+*Equipe Incantare TCG* 🎮`;
+
+  let adminPassword = sessionStorage.getItem('rm_admin_pass') || "";
+  let selectedCampaignId = null;
+
+  let state = {
+    config: {
+      creditsPerReal: 10,
+      promoMultiplier: 1.0,
+      blockCredits: 1000,
+      goldPerBlock: 20000,
+      dropsPerBlock: 1,
+      whatsappTemplate: DEFAULT_WHATSAPP_TEMPLATE
+    },
+    campaigns: [...DEFAULT_CAMPAIGNS],
+    clans: [],
+    recharges: []
+  };
+
+  function ensureCampaigns() {
+    if (!Array.isArray(state.campaigns) || state.campaigns.length === 0) {
+      state.campaigns = [...DEFAULT_CAMPAIGNS];
+    }
+    if (!state.campaigns.some(c => c.isActive)) {
+      state.campaigns[0].isActive = true;
+    }
+    if (!selectedCampaignId) {
+      const active = state.campaigns.find(c => c.isActive) || state.campaigns[0];
+      selectedCampaignId = active ? active.id : "camp_2026_12";
+    }
+  }
+
+  function getActiveCampaign() {
+    ensureCampaigns();
+    if (selectedCampaignId === "ALL") return null;
+    return state.campaigns.find(c => c.id === selectedCampaignId) || state.campaigns.find(c => c.isActive) || state.campaigns[0] || null;
+  }
+
+  function getCampaignStartDate(startIso) {
+    if (!startIso) return null;
+    const [y, m, d] = startIso.split('-').map(Number);
+    if (!y || !m || !d) return null;
+    return new Date(y, m - 1, d, 0, 0, 1);
+  }
+
+  function getCampaignEndDate(endIso) {
+    if (!endIso) return null;
+    const [y, m, d] = endIso.split('-').map(Number);
+    if (!y || !m || !d) return null;
+    return new Date(y, m - 1, d, 23, 59, 59);
+  }
+
+  function updateCountdownClock() {
+    const badge = document.getElementById('eventCountdown');
+    const camp = getActiveCampaign();
+    if (!camp || !camp.end) {
+      badge.style.display = 'none';
+      return;
+    }
+
+    const startDate = getCampaignStartDate(camp.start);
+    const endDate = getCampaignEndDate(camp.end);
+    if (!endDate) {
+      badge.style.display = 'none';
+      return;
+    }
+
+    const now = new Date();
+    badge.style.display = 'inline-flex';
+    badge.classList.remove('ended', 'upcoming');
+
+    if (startDate && now.getTime() < startDate.getTime()) {
+      const diffStart = Math.floor((startDate.getTime() - now.getTime()) / 1000);
+      const d = Math.floor(diffStart / 86400);
+      const h = Math.floor((diffStart % 86400) / 3600);
+      const m = Math.floor((diffStart % 3600) / 60);
+      const s = diffStart % 60;
+      const pad = n => String(n).padStart(2, '0');
+      badge.classList.add('upcoming');
+      badge.textContent = `🕒 Inicia em: ${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
+      return;
+    }
+
+    const diffMs = endDate.getTime() - now.getTime();
+    if (diffMs <= 0) {
+      badge.textContent = '⏹️ Encerrado';
+      badge.classList.add('ended');
+      return;
+    }
+
+    const totalSec = Math.floor(diffMs / 1000);
+    const days = Math.floor(totalSec / 86400);
+    const hours = Math.floor((totalSec % 86400) / 3600);
+    const minutes = Math.floor((totalSec % 3600) / 60);
+    const seconds = totalSec % 60;
+    const pad = n => String(n).padStart(2, '0');
+    badge.textContent = `⏳ Encerra em: ${days}d ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+  }
+
+  function populateCampaignFilter() {
+    ensureCampaigns();
+    const isAdmin = Boolean(adminPassword);
+    const select = document.getElementById('campaignFilter');
+    select.innerHTML = '';
+
+    state.campaigns.forEach(c => {
+      const label = `${c.name} (${formatDateBR(c.start)} até ${formatDateBR(c.end)})`;
+      select.innerHTML += `<option value="${escapeHtml(c.id)}">${escapeHtml(label)}</option>`;
+    });
+
+    if (isAdmin) {
+      select.innerHTML += `<option value="ALL">Todas as Recargas (Admin)</option>`;
+    } else if (selectedCampaignId === "ALL") {
+      const active = state.campaigns.find(c => c.isActive) || state.campaigns[0];
+      selectedCampaignId = active ? active.id : "camp_2026_12";
+    }
+
+    if ([...select.options].some(o => o.value === selectedCampaignId)) {
+      select.value = selectedCampaignId;
+    } else if (state.campaigns.length > 0) {
+      selectedCampaignId = state.campaigns[0].id;
+      select.value = selectedCampaignId;
+    }
+  }
+
+  function onCampaignFilterChange() {
+    selectedCampaignId = document.getElementById('campaignFilter').value;
+    updateCountdownClock();
+    renderAll();
+  }
+
+  function onCampaignSearchInput() {
+    const q = document.getElementById('campaignSearchInput').value.toLowerCase().trim();
+    if (q) {
+      const match = state.campaigns.find(c => {
+        const hay = `${c.name} ${formatDateBR(c.start)} ${formatDateBR(c.end)} ${c.start} ${c.end}`.toLowerCase();
+        return hay.includes(q);
+      });
+      if (match) {
+        selectedCampaignId = match.id;
+        document.getElementById('campaignFilter').value = match.id;
+        updateCountdownClock();
+      }
+    }
+    renderAll();
+  }
+
+  function isRechargeInCampaign(recharge, camp) {
+    if (!camp) return true;
+    const dateIso = recharge.date || '';
+
+    const isDecemberCamp = camp.id === 'camp_2026_12' || (camp.start && camp.start.startsWith('2026-12'));
+    if (isDecemberCamp && state.campaigns.length === 1) {
+      return true;
+    }
+
+    if (!dateIso) return true;
+    if (camp.start && dateIso < camp.start) return false;
+    if (camp.end && dateIso > camp.end) return false;
+    return true;
+  }
+
+  function getFilteredRecharges() {
+    const isAdmin = Boolean(adminPassword);
+    const camp = getActiveCampaign();
+    const q = document.getElementById('campaignSearchInput').value.toLowerCase().trim();
+
+    if (!isAdmin && selectedCampaignId === "ALL") {
+      const active = state.campaigns.find(c => c.isActive) || state.campaigns[0] || null;
+      return state.recharges.filter(r => isRechargeInCampaign(r, active));
+    }
+
+    return state.recharges.filter(r => {
+      if (camp && !isRechargeInCampaign(r, camp)) {
+        return false;
+      }
+      if (q) {
+        const campMatch = camp
+          ? `${camp.name} ${formatDateBR(camp.start)} ${formatDateBR(camp.end)}`.toLowerCase().includes(q)
+          : false;
+        const recMatch = `${r.date || ''} ${formatDateBR(r.date || '')}`.toLowerCase().includes(q);
+        if (!campMatch && !recMatch) return false;
+      }
+      return true;
+    });
+  }
+
+  function getClanSigla(clanName) {
+    if (!clanName) return '';
+    const trimmed = String(clanName).trim();
+    if (trimmed.includes('|')) {
+      const parts = trimmed.split('|');
+      return parts[parts.length - 1].trim();
+    }
+    return trimmed;
+  }
+
+  function setSyncStatus(text, color) {
+    const el = document.getElementById('syncStatus');
+    el.textContent = text;
+    el.style.color = color || 'var(--text-muted)';
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+  }
+
+  function updateAdminUI() {
+    const isAdmin = Boolean(adminPassword);
+    document.body.classList.toggle('is-admin', isAdmin);
+    const btn = document.getElementById('btnAdminToggle');
+    if (isAdmin) {
+      btn.textContent = '🔓 Admin Ativo (Sair)';
+      btn.classList.add('btn-accent');
+    } else {
+      btn.textContent = '🔒 Modo Admin';
+      btn.classList.remove('btn-accent');
+      switchTab('tab-ranking', document.querySelector('[data-tab="tab-ranking"]'));
+    }
+    populateCampaignFilter();
+    updateCountdownClock();
+    renderAll();
+  }
+
+  function toggleAdminMode() {
+    if (adminPassword) {
+      adminPassword = "";
+      sessionStorage.removeItem('rm_admin_pass');
+      updateAdminUI();
+      showToast('🔒 Modo Público ativado.');
+      return;
+    }
+    const pass = prompt('Digite a senha de administrador:');
+    if (!pass) return;
+    adminPassword = pass;
+    sessionStorage.setItem('rm_admin_pass', pass);
+    updateAdminUI();
+    showToast('🔓 Modo Admin liberado!');
+  }
+
+  async function fetchFromSheets() {
+    setSyncStatus('⏳ Sincronizando...', 'var(--accent)');
+    try {
+      const res = await fetch(API_URL);
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Erro ao ler planilha');
+
+      const incomingCampaigns = Array.isArray(json.data.campaigns) && json.data.campaigns.length > 0
+        ? json.data.campaigns
+        : [...DEFAULT_CAMPAIGNS];
+
+      state = {
+        ...state,
+        ...json.data,
+        campaigns: incomingCampaigns,
+        config: {
+          ...state.config,
+          ...(json.data.config || {}),
+          whatsappTemplate: (json.data.config && json.data.config.whatsappTemplate) || DEFAULT_WHATSAPP_TEMPLATE
+        }
+      };
+
+      const activeCamp = state.campaigns.find(c => c.isActive) || state.campaigns[0];
+      selectedCampaignId = activeCamp ? activeCamp.id : "camp_2026_12";
+
+      localStorage.setItem(CACHE_KEY, JSON.stringify(state));
+      setSyncStatus('🟢 Online (Google Planilhas)', 'var(--success)');
+      populateCampaignFilter();
+      updateCountdownClock();
+      renderAll();
+    } catch (err) {
+      console.error(err);
+      const cached = localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        state = JSON.parse(cached);
+        ensureCampaigns();
+        populateCampaignFilter();
+        updateCountdownClock();
+        renderAll();
+      }
+      setSyncStatus('🟡 Cache local', 'var(--accent)');
+      showToast('Exibindo último cache salvo.');
+    }
+  }
+
+  async function pushToSheets(successMsg) {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(state));
+    setSyncStatus('⏳ Salvando na nuvem...', 'var(--accent)');
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'saveAll',
+          password: adminPassword,
+          state: state
+        })
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        if (json.error && json.error.includes('Senha')) {
+          adminPassword = "";
+          sessionStorage.removeItem('rm_admin_pass');
+          updateAdminUI();
+        }
+        throw new Error(json.error || 'Erro ao salvar');
+      }
+      setSyncStatus('🟢 Salvo na planilha', 'var(--success)');
+      populateCampaignFilter();
+      updateCountdownClock();
+      renderAll();
+      if (successMsg) showToast(successMsg);
+      return true;
+    } catch (err) {
+      setSyncStatus('🔴 Erro ao salvar', 'var(--danger)');
+      alert('Não foi possível salvar: ' + err.message);
+      await fetchFromSheets();
+      return false;
+    }
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    if (btn) btn.classList.add('active');
+  }
+
+  function formatBRL(val) {
+    return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+  function formatInt(val) {
+    return Math.floor(Number(val || 0)).toLocaleString('pt-BR');
+  }
+  function formatDateBR(iso) {
+    if (!iso) return '-';
+    const [y, m, d] = iso.split('-');
+    return d && m && y ? `${d}/${m}/${y}` : iso;
+  }
+
+  async function addCampaign(e) {
+    e.preventDefault();
+    const name = document.getElementById('campName').value.trim();
+    const start = document.getElementById('campStart').value;
+    const end = document.getElementById('campEnd').value;
+    if (!name || !start || !end) return;
+    if (end < start) {
+      alert('A data final não pode ser anterior à data inicial.');
+      return;
+    }
+
+    const newCamp = {
+      id: 'camp_' + Date.now(),
+      name,
+      start,
+      end,
+      isActive: true
+    };
+
+    state.campaigns.forEach(c => { c.isActive = false; });
+    state.campaigns.unshift(newCamp);
+    selectedCampaignId = newCamp.id;
+
+    document.getElementById('campName').value = '';
+    document.getElementById('campStart').value = '';
+    document.getElementById('campEnd').value = '';
+
+    await pushToSheets(`🎯 Campanha "${name}" criada e ativada!`);
+  }
+
+  async function setActiveCampaign(id) {
+    state.campaigns.forEach(c => { c.isActive = (c.id === id); });
+    selectedCampaignId = id;
+    await pushToSheets('🎯 Campanha ativa atualizada!');
+  }
+
+  async function deleteCampaign(id) {
+    if (state.campaigns.length <= 1) {
+      alert('Mantenha pelo menos uma campanha cadastrada.');
+      return;
+    }
+    const camp = state.campaigns.find(c => c.id === id);
+    if (!camp || !confirm(`Excluir a campanha "${camp.name}"?`)) return;
+    state.campaigns = state.campaigns.filter(c => c.id !== id);
+    ensureCampaigns();
+    selectedCampaignId = state.campaigns[0].id;
+    await pushToSheets('🗑️ Campanha removida.');
+  }
+
+  function syncNickPlaceholder() {
+    const email = document.getElementById('recEmail').value.trim();
+    const nickInput = document.getElementById('recNick');
+    if (!nickInput.value.trim()) {
+      nickInput.placeholder = email ? `Usará: ${email}` : 'Se vazio, usa o e-mail';
+    }
+  }
+
+  function filterClanSelect() {
+    const query = document.getElementById('recClaSearch').value.toLowerCase().trim();
+    const select = document.getElementById('recCla');
+    const prevVal = select.value;
+
+    select.innerHTML = '<option value="">Sem Clã / Avulso</option>';
+    state.clans.forEach(c => {
+      if (c.active !== 'Sim') return;
+      const sigla = getClanSigla(c.name);
+      const match = !query
+        || sigla.toLowerCase().includes(query)
+        || c.name.toLowerCase().includes(query);
+      if (match) {
+        select.innerHTML += `<option value="${escapeHtml(c.name)}">${escapeHtml(sigla)} — ${escapeHtml(c.name)}</option>`;
+      }
+    });
+
+    if ([...select.options].some(o => o.value === prevVal)) {
+      select.value = prevVal;
+    } else if (query && select.options.length > 1) {
+      select.selectedIndex = 1;
+    }
+  }
+
+  function repeatLastRecharge() {
+    if (state.recharges.length === 0) {
+      showToast('Nenhum lançamento anterior para repetir.');
+      return;
+    }
+    const last = state.recharges[state.recharges.length - 1];
+    document.getElementById('recData').value = last.date || new Date().toISOString().split('T')[0];
+    document.getElementById('recEmail').value = last.email || '';
+    document.getElementById('recNick').value = last.nick || '';
+    document.getElementById('recTipo').value = last.type || 'Recarga normal';
+    document.getElementById('recValor').value = last.value || '';
+    document.getElementById('recCreditos').value = last.credits || '';
+    document.getElementById('recBonus').value = last.bonus || 'Calculado pela regra';
+    document.getElementById('recObs').value = last.obs || '';
+    filterClanSelect();
+    if (last.clan) document.getElementById('recCla').value = last.clan;
+    showToast('♻️ Último lançamento carregado nos campos.');
+  }
+
+  function handleOperationTypeChange() {
+    const tipo = document.getElementById('recTipo').value;
+    const bonusSelect = document.getElementById('recBonus');
+    if (tipo === 'Mercado Negro') bonusSelect.value = 'Sem bônus (Mercado Negro)';
+    else if (tipo === 'Ajuste / Bônus manual') bonusSelect.value = 'Informado manualmente';
+    else bonusSelect.value = 'Calculado pela regra';
+    autoCalcCredits();
+  }
+
+  function autoCalcCredits() {
+    const valor = parseFloat(document.getElementById('recValor').value) || 0;
+    const tipo = document.getElementById('recTipo').value;
+    const base = valor * state.config.creditsPerReal;
+    const total = tipo === 'Recarga promocional' ? Math.round(base * state.config.promoMultiplier) : Math.round(base);
+    document.getElementById('recCreditos').value = total > 0 ? total : '';
+  }
+
+  async function addRecharge(e) {
+    e.preventDefault();
+    const email = document.getElementById('recEmail').value.trim();
+    if (!email) {
+      alert('O campo E-mail é obrigatório.');
+      return;
+    }
+
+    const nickRaw = document.getElementById('recNick').value.trim();
+    const nickFinal = nickRaw || email;
+    const dateVal = document.getElementById('recData').value;
+    const valueVal = parseFloat(document.getElementById('recValor').value) || 0;
+
+    const duplicate = state.recharges.find(r =>
+      r.date === dateVal &&
+      (r.email || '').toLowerCase() === email.toLowerCase() &&
+      Number(r.value) === valueVal
+    );
+    if (duplicate && !confirm(`Já existe um lançamento de ${email} no valor de ${formatBRL(valueVal)} na data ${formatDateBR(dateVal)}. Deseja lançar mesmo assim?`)) {
+      return;
+    }
+
+    const btn = document.getElementById('btnSubmitRecharge');
+    btn.disabled = true;
+
+    const nextId = state.recharges.length > 0 ? Math.max(...state.recharges.map(r => r.id)) + 1 : 1;
+    const item = {
+      id: nextId,
+      date: dateVal,
+      nick: nickFinal,
+      email: email,
+      clan: document.getElementById('recCla').value,
+      type: document.getElementById('recTipo').value,
+      value: valueVal,
+      credits: parseInt(document.getElementById('recCreditos').value, 10) || 0,
+      bonus: document.getElementById('recBonus').value,
+      obs: document.getElementById('recObs').value.trim()
+    };
+
+    state.recharges.push(item);
+    const ok = await pushToSheets(`✅ Recarga #${item.id} (${item.nick}) salva na planilha!`);
+    if (ok) {
+      document.getElementById('rechargeForm').reset();
+      document.getElementById('recData').value = dateVal;
+      document.getElementById('recClaSearch').value = '';
+      filterClanSelect();
+      syncNickPlaceholder();
+    }
+    btn.disabled = false;
+  }
+
+  async function deleteRecharge(id) {
+    if (!confirm(`Remover o lançamento #${id} da planilha?`)) return;
+    state.recharges = state.recharges.filter(r => r.id !== id);
+    await pushToSheets(`🗑️ Lançamento #${id} removido.`);
+  }
+
+  async function addClan(e) {
+    e.preventDefault();
+    const name = document.getElementById('clanName').value.trim();
+    if (!name) return;
+    if (state.clans.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+      showToast('⚠️ Este clã já está cadastrado.');
+      return;
+    }
+    state.clans.push({
+      id: 'c_' + Date.now(),
+      name,
+      leader: document.getElementById('clanLeader').value.trim(),
+      active: document.getElementById('clanActive').value
+    });
+    document.getElementById('clanName').value = '';
+    document.getElementById('clanLeader').value = '';
+    await pushToSheets(`🛡️ Clã "${getClanSigla(name)}" salvo na planilha!`);
+  }
+
+  async function toggleClanActive(id) {
+    const clan = state.clans.find(c => c.id === id);
+    if (!clan) return;
+    clan.active = clan.active === 'Sim' ? 'Não' : 'Sim';
+    await pushToSheets(`🛡️ Status de "${getClanSigla(clan.name)}" atualizado.`);
+  }
+
+  async function deleteClan(id) {
+    const clan = state.clans.find(c => c.id === id);
+    if (!clan || !confirm(`Excluir o clã "${getClanSigla(clan.name)}"?`)) return;
+    state.clans = state.clans.filter(c => c.id !== id);
+    await pushToSheets('🛡️ Clã removido.');
+  }
+
+  function restoreDefaultWhatsappTemplate() {
+    document.getElementById('cfgWhatsappTemplate').value = DEFAULT_WHATSAPP_TEMPLATE;
+    showToast('↩️ Modelo base restaurado no campo.');
+  }
+
+  async function saveConfig(e) {
+    e.preventDefault();
+    state.config = {
+      ...state.config,
+      creditsPerReal: parseFloat(document.getElementById('cfgCreditsPerReal').value) || 10,
+      promoMultiplier: parseFloat(document.getElementById('cfgPromoMultiplier').value) || 1,
+      blockCredits: Math.max(1, parseInt(document.getElementById('cfgBlockCredits').value, 10) || 1000),
+      goldPerBlock: parseInt(document.getElementById('cfgGoldPerBlock').value, 10) || 0,
+      dropsPerBlock: parseInt(document.getElementById('cfgDropsPerBlock').value, 10) || 0,
+      whatsappTemplate: document.getElementById('cfgWhatsappTemplate').value || DEFAULT_WHATSAPP_TEMPLATE
+    };
+    await pushToSheets('⚙️ Configurações salvas!');
+  }
+
+  async function resetWeekData() {
+    if (!confirm('Deseja ZERAR todos os lançamentos da planilha para iniciar uma nova semana?\n\n(Clãs, campanhas e configurações serão mantidos.)')) return;
+    state.recharges = [];
+    await pushToSheets('✨ Planilha zerada para nova semana!');
+  }
+
+  function computeRanking(rechargesList) {
+    const { blockCredits, goldPerBlock, dropsPerBlock } = state.config;
+    const map = new Map();
+
+    rechargesList.forEach(r => {
+      if (!r.clan) return;
+      if (!map.has(r.clan)) {
+        map.set(r.clan, { rawName: r.clan, sigla: getClanSigla(r.clan), ops: 0, value: 0, credits: 0, gold: 0, drops: 0 });
+      }
+      const entry = map.get(r.clan);
+      entry.ops += 1;
+      entry.value += Number(r.value || 0);
+      entry.credits += Number(r.credits || 0);
+    });
+
+    const list = Array.from(map.values())
+      .filter(item => item.credits > 0)
+      .map(item => {
+        const blocks = Math.floor(item.credits / blockCredits);
+        item.gold = blocks * goldPerBlock;
+        item.drops = blocks * dropsPerBlock;
+        return item;
+      });
+
+    list.sort((a, b) => (b.credits - a.credits) || (b.value - a.value) || a.sigla.localeCompare(b.sigla));
+    list.forEach((item, index) => { item.position = index + 1; });
+    return list;
+  }
+
+  function renderAll() {
+    ensureCampaigns();
+    const { config, clans, campaigns } = state;
+    const isAdmin = Boolean(adminPassword);
+    const activeCamp = getActiveCampaign();
+    const filteredRecharges = getFilteredRecharges();
+    const ranking = computeRanking(filteredRecharges);
+
+    const badge = document.getElementById('activeCampaignBadge');
+    if (activeCamp) {
+      document.getElementById('headerEditionTitle').textContent = `${activeCamp.name} (${formatDateBR(activeCamp.start)} até ${formatDateBR(activeCamp.end)})`;
+      document.getElementById('headerEditionDates').textContent = `Início: ${formatDateBR(activeCamp.start)} às 00:00:01 • Encerramento: ${formatDateBR(activeCamp.end)} às 23:59:59`;
+      badge.textContent = `Campanha: ${activeCamp.name}`;
+    } else {
+      document.getElementById('headerEditionTitle').textContent = 'Recarga Milenar • Todas as Recargas';
+      document.getElementById('headerEditionDates').textContent = 'Exibindo todas as recargas lançadas';
+      badge.textContent = 'Filtro: Todas as Recargas';
+    }
+
+    const totalValor = filteredRecharges.reduce((s, r) => s + Number(r.value || 0), 0);
+    const totalCreditos = filteredRecharges.reduce((s, r) => s + Number(r.credits || 0), 0);
+    const totalGold = ranking.reduce((s, c) => s + c.gold, 0);
+    const totalDrops = ranking.reduce((s, c) => s + c.drops, 0);
+
+    document.getElementById('kpiValor').textContent = formatBRL(totalValor);
+    document.getElementById('kpiCreditos').textContent = formatInt(totalCreditos);
+    document.getElementById('kpiGold').textContent = formatInt(totalGold);
+    document.getElementById('kpiGoldRule').textContent = `${formatInt(config.goldPerBlock)} por bloco de ${formatInt(config.blockCredits)} créd.`;
+    document.getElementById('kpiDrops').textContent = formatInt(totalDrops);
+    document.getElementById('kpiDropsRule').textContent = `${config.dropsPerBlock} drop(s) por bloco fechado`;
+    document.getElementById('kpiMeta').textContent = `${ranking.length} / ${filteredRecharges.length}`;
+
+    filterClanSelect();
+
+    const filterCla = document.getElementById('filterCla');
+    const prevFilter = filterCla.value;
+    filterCla.innerHTML = '<option value="ALL">Todas as Siglas</option><option value="NONE">Sem Clã / Avulso</option>';
+    clans.forEach(c => {
+      const sigla = getClanSigla(c.name);
+      filterCla.innerHTML += `<option value="${escapeHtml(c.name)}">${escapeHtml(sigla)}</option>`;
+    });
+    if ([...filterCla.options].some(o => o.value === prevFilter)) filterCla.value = prevFilter;
+
+    renderRanking(ranking, isAdmin);
+    if (isAdmin) {
+      renderExtrato(filteredRecharges);
+
+      const campBody = document.getElementById('campaignsTableBody');
+      campBody.innerHTML = campaigns.map(c => `
+        <tr>
+          <td><strong>${escapeHtml(c.name)}</strong></td>
+          <td>${formatDateBR(c.start)} (00:00:01) até ${formatDateBR(c.end)} (23:59:59)</td>
+          <td class="center">
+            ${c.isActive
+              ? `<span class="badge badge-green">Ativa</span>`
+              : `<button class="btn-sm" onclick="setActiveCampaign('${c.id}')">Ativar</button>`
+            }
+          </td>
+          <td class="center">
+            <button class="btn-danger btn-sm" onclick="deleteCampaign('${c.id}')">Excluir</button>
+          </td>
+        </tr>
+      `).join('');
+
+      const clansBody = document.getElementById('clansTableBody');
+      clansBody.innerHTML = clans.length === 0
+        ? `<tr><td colspan="4" class="empty-state">Nenhum clã cadastrado.</td></tr>`
+        : clans.map(c => `
+          <tr>
+            <td><span class="badge badge-blue">${escapeHtml(getClanSigla(c.name))}</span></td>
+            <td>${escapeHtml(c.name)}</td>
+            <td class="center"><button class="btn-sm ${c.active === 'Sim' ? 'btn-success' : ''}" onclick="toggleClanActive('${c.id}')">${c.active}</button></td>
+            <td class="center"><button class="btn-danger btn-sm" onclick="deleteClan('${c.id}')">Remover</button></td>
+          </tr>
+        `).join('');
+
+      document.getElementById('cfgCreditsPerReal').value = config.creditsPerReal;
+      document.getElementById('cfgPromoMultiplier').value = config.promoMultiplier;
+      document.getElementById('cfgBlockCredits').value = config.blockCredits;
+      document.getElementById('cfgGoldPerBlock').value = config.goldPerBlock;
+      document.getElementById('cfgDropsPerBlock').value = config.dropsPerBlock;
+      document.getElementById('cfgWhatsappTemplate').value = config.whatsappTemplate || DEFAULT_WHATSAPP_TEMPLATE;
+    }
+  }
+
+  function renderRanking(ranking, isAdmin) {
+    const podiumEl = document.getElementById('podiumContainer');
+    const top3 = ranking.slice(0, 3);
+
+    podiumEl.innerHTML = top3.length === 0
+      ? `<div class="card" style="grid-column:1/-1;margin-bottom:0;"><div class="empty-state">🏆 Nenhum clã pontuou nesta campanha até o momento.</div></div>`
+      : top3.map((item, idx) => {
+        const pos = idx + 1;
+        const asset = TROPHY_ASSETS[pos];
+        return `
+          <div class="podium-card rank-${pos}">
+            ${getTrophyVisual(pos)}
+            <div class="podium-info">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span class="badge ${asset.badgeClass}">${asset.label}</span>
+                ${isAdmin ? `<span style="font-size:0.75rem;color:var(--text-muted)">${item.ops} op.</span>` : ''}
+              </div>
+              <div class="podium-clan">${escapeHtml(item.sigla)}</div>
+              <div class="podium-stats">
+                <div class="podium-stat-row">
+                  <span style="color:var(--text-muted);">Créditos</span>
+                  <strong style="color:var(--accent);">${formatInt(item.credits)}</strong>
+                </div>
+                <div class="podium-stat-row">
+                  <span style="color:var(--text-muted);">Gold</span>
+                  <strong style="color:var(--gold);">${formatInt(item.gold)}</strong>
+                </div>
+                <div class="podium-stat-row">
+                  <span style="color:var(--text-muted);">Drops</span>
+                  <strong style="color:#60a5fa;">${formatInt(item.drops)}</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+    const tbody = document.getElementById('rankingTableBody');
+    const mobileList = document.getElementById('mobileRankingList');
+    const colSpan = isAdmin ? 7 : 5;
+
+    if (ranking.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="${colSpan}" class="empty-state">Nenhum clã com recarga registrada para a campanha selecionada.</td></tr>`;
+      mobileList.innerHTML = `<div class="empty-state">Nenhum clã com recarga registrada para a campanha selecionada.</div>`;
+      return;
+    }
+
+    tbody.innerHTML = ranking.map(item => {
+      const posLabel = `<strong>${item.position <= 3 ? '🏆' : '🛡️'} ${item.position}º</strong>`;
+
+      return `
+        <tr>
+          <td>${posLabel}</td>
+          <td><strong>${escapeHtml(item.sigla)}</strong></td>
+          ${isAdmin ? `<td class="num">${item.ops}</td>` : ''}
+          ${isAdmin ? `<td class="num">${formatBRL(item.value)}</td>` : ''}
+          <td class="num"><strong>${formatInt(item.credits)}</strong></td>
+          <td class="num" style="color:var(--gold);font-weight:600;">${formatInt(item.gold)}</td>
+          <td class="num" style="color:#60a5fa;font-weight:600;">${formatInt(item.drops)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    mobileList.innerHTML = ranking.map(item => {
+      const posLabel = `<span class="badge badge-gold">${item.position}º Lugar</span>`;
+
+      return `
+        <div class="mobile-rank-card">
+          <div class="mobile-rank-top">
+            <div style="display:flex;align-items:center;gap:8px;">
+              ${posLabel}
+              <strong style="font-size:1rem;">${escapeHtml(item.sigla)}</strong>
+            </div>
+            ${isAdmin ? `<span style="font-size:0.78rem;color:var(--text-muted);">${item.ops} op. • ${formatBRL(item.value)}</span>` : ''}
+          </div>
+          <div class="mobile-rank-stats">
+            <div>
+              <div class="mobile-stat-label">Créditos</div>
+              <div class="mobile-stat-val" style="color:var(--accent);">${formatInt(item.credits)}</div>
+            </div>
+            <div>
+              <div class="mobile-stat-label">Gold</div>
+              <div class="mobile-stat-val" style="color:var(--gold);">${formatInt(item.gold)}</div>
+            </div>
+            <div>
+              <div class="mobile-stat-label">Drops</div>
+              <div class="mobile-stat-val" style="color:#60a5fa;">${formatInt(item.drops)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderExtrato(baseList) {
+    const source = Array.isArray(baseList) ? baseList : getFilteredRecharges();
+    const busca = document.getElementById('filterBusca').value.toLowerCase().trim();
+    const cla = document.getElementById('filterCla').value;
+    const tipo = document.getElementById('filterTipo').value;
+    const data = document.getElementById('filterData').value;
+
+    const filtered = source.filter(r => {
+      if (cla === 'NONE' && r.clan !== '') return false;
+      if (cla !== 'ALL' && cla !== 'NONE' && r.clan !== cla) return false;
+      if (tipo !== 'ALL' && r.type !== tipo) return false;
+      if (data && r.date !== data) return false;
+      if (busca) {
+        const sigla = getClanSigla(r.clan).toLowerCase();
+        const hay = `${r.nick} ${r.email} ${r.obs} ${r.clan} ${sigla}`.toLowerCase();
+        if (!hay.includes(busca)) return false;
+      }
+      return true;
+    }).reverse();
+
+    const tbody = document.getElementById('extratoTableBody');
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="10" class="empty-state">Nenhum registro encontrado.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(r => {
+      const sigla = getClanSigla(r.clan);
+      return `
+        <tr>
+          <td>#${r.id}</td>
+          <td>${formatDateBR(r.date)}</td>
+          <td><strong>${escapeHtml(r.nick)}</strong></td>
+          <td>${sigla ? `<span class="badge badge-blue">${escapeHtml(sigla)}</span>` : `<span class="badge badge-muted">Avulso</span>`}</td>
+          <td>${escapeHtml(r.type)}</td>
+          <td class="num">${formatBRL(r.value)}</td>
+          <td class="num"><strong>${formatInt(r.credits)}</strong></td>
+          <td><span class="badge ${r.type === 'Mercado Negro' ? 'badge-red' : 'badge-green'}">${escapeHtml(r.bonus)}</span></td>
+          <td>${escapeHtml(r.obs || '-')}</td>
+          <td class="center"><button class="btn-danger btn-sm" onclick="deleteRecharge(${r.id})">Excluir</button></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function copyWhatsappRanking() {
+    const activeCamp = getActiveCampaign();
+    const filteredRecharges = getFilteredRecharges();
+    const ranking = computeRanking(filteredRecharges);
+    const totalCred = filteredRecharges.reduce((s, r) => s + Number(r.credits || 0), 0);
+    const totalGold = ranking.reduce((s, c) => s + c.gold, 0);
+    const totalDrops = ranking.reduce((s, c) => s + c.drops, 0);
+
+    const rankingLines = ranking.length === 0
+      ? `_Nenhum clã pontuou ainda nesta campanha._`
+      : ranking.map(item => {
+          const medal = item.position === 1 ? '🥇'
+            : item.position === 2 ? '🥈'
+            : item.position === 3 ? '🥉'
+            : '🏅';
+          return `${medal} *${item.position}º ${item.sigla}*\n💳 Créditos: ${formatInt(item.credits)} | 💰 Gold: ${formatInt(item.gold)} | 🎴 Drops: ${formatInt(item.drops)}`;
+        }).join('\n\n');
+
+    const periodoText = activeCamp
+      ? `${formatDateBR(activeCamp.start)} a ${formatDateBR(activeCamp.end)}`
+      : '';
+
+    const template = state.config.whatsappTemplate || DEFAULT_WHATSAPP_TEMPLATE;
+    const message = template
+      .replaceAll('{periodo}', periodoText)
+      .replaceAll('{ranking_clas}', rankingLines)
+      .replaceAll('{edicao}', activeCamp ? activeCamp.name : 'Recarga Milenar')
+      .replaceAll('{total_creditos}', formatInt(totalCred))
+      .replaceAll('{total_gold}', formatInt(totalGold))
+      .replaceAll('{total_drops}', formatInt(totalDrops));
+
+    navigator.clipboard.writeText(message).then(() => {
+      showToast('📋 Mensagem pronta copiada para o WhatsApp!');
+    }).catch(() => {
+      prompt('Copie a mensagem abaixo:', message);
+    });
+  }
+
+  function exportCSV() {
+    const headers = ['ID', 'Data', 'Nick', 'Email', 'Sigla_Cla', 'Cla_Original', 'Tipo', 'Valor_BRL', 'Creditos', 'Bonus', 'Observacoes'];
+    const rows = state.recharges.map(r => [
+      r.id,
+      formatDateBR(r.date),
+      `"${(r.nick || '').replace(/"/g, '""')}"`,
+      `"${(r.email || '').replace(/"/g, '""')}"`,
+      `"${getClanSigla(r.clan).replace(/"/g, '""')}"`,
+      `"${(r.clan || 'Sem Cla').replace(/"/g, '""')}"`,
+      `"${(r.type || '').replace(/"/g, '""')}"`,
+      Number(r.value || 0).toFixed(2).replace('.', ','),
+      r.credits,
+      `"${(r.bonus || '').replace(/"/g, '""')}"`,
+      `"${(r.obs || '').replace(/"/g, '""')}"`
+    ]);
+    const csv = '\uFEFF' + [headers.join(';'), ...rows.map(r => r.join(';'))].join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = `extrato-recarga-milenar-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  document.getElementById('recData').value = new Date().toISOString().split('T')[0];
+  populateCampaignFilter();
+  updateAdminUI();
+  updateCountdownClock();
+  setInterval(updateCountdownClock, 1000);
+  fetchFromSheets();
+</script>
+</body>
+</html>
