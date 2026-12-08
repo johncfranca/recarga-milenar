@@ -40,6 +40,7 @@
       color: var(--text);
       min-height: 100vh;
       line-height: 1.5;
+      overflow-x: hidden;
     }
 
     body:not(.is-admin) .admin-only {
@@ -67,9 +68,15 @@
 
     .brand {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 12px;
-      flex-wrap: wrap;
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+
+    .brand-copy {
+      min-width: 0;
+      flex: 1;
     }
 
     .brand-badge {
@@ -91,8 +98,30 @@
       gap: 10px;
     }
 
-    .brand h1 { font-size: 1.12rem; font-weight: 700; }
-    .brand span { font-size: 0.78rem; color: var(--text-muted); display: block; }
+    .brand h1 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .brand-period-sub {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .brand-dates-list {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .brand-dates-list div {
+      display: block;
+    }
 
     .countdown-pill {
       display: inline-flex;
@@ -106,6 +135,7 @@
       background: var(--accent-soft);
       color: var(--gold);
       border: 1px solid rgba(251, 191, 36, 0.4);
+      margin-top: 6px;
     }
 
     .countdown-pill.ended {
@@ -159,6 +189,7 @@
       padding: 12px 16px;
       margin-bottom: 18px;
       box-shadow: var(--shadow);
+      min-width: 0;
     }
 
     .filter-controls {
@@ -166,7 +197,8 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 10px;
-      flex: 1;
+      flex: 1 1 280px;
+      min-width: 0;
     }
 
     .filter-controls label {
@@ -181,10 +213,24 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 7px 11px;
+      padding: 8px 11px;
       border-radius: 8px;
       font-size: 0.84rem;
       outline: none;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    #campaignFilter {
+      flex: 1 1 260px;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    #campaignSearchInput {
+      flex: 1 1 220px;
+      text-overflow: ellipsis;
+      overflow: hidden;
     }
 
     .filter-controls select:focus,
@@ -315,7 +361,7 @@
     .num { text-align: right; font-variant-numeric: tabular-nums; }
     .center { text-align: center; }
 
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 600; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .badge-gold { background: var(--accent-soft); color: var(--gold); border: 1px solid rgba(251, 191, 36, 0.35); }
     .badge-silver { background: rgba(203, 213, 225, 0.14); color: var(--silver); border: 1px solid rgba(203, 213, 225, 0.35); }
     .badge-bronze { background: rgba(217, 119, 6, 0.16); color: #f59e0b; border: 1px solid rgba(217, 119, 6, 0.38); }
@@ -430,7 +476,13 @@
 
     @media (max-width: 760px) {
       .container { padding: 14px 12px 32px; }
-      header { padding: 12px 14px; }
+      header { padding: 12px 14px; position: static; }
+      .brand h1 { font-size: 1.05rem; }
+      .brand-period-sub { font-size: 0.88rem; }
+      .filter-bar { padding: 12px; }
+      .filter-controls { flex-direction: column; align-items: stretch; }
+      .filter-controls select,
+      .filter-controls input { width: 100%; font-size: 0.78rem; padding: 8px 10px; }
       .desktop-ranking-wrap { display: none; }
       .mobile-ranking-list { display: flex; }
       .podium-grid { grid-template-columns: 1fr; }
@@ -478,12 +530,16 @@
   <div class="header-inner">
     <div class="brand">
       <div class="brand-badge">⚡</div>
-      <div>
+      <div class="brand-copy">
         <div class="brand-title-row">
-          <h1 id="headerEditionTitle">Recarga Milenar - Dezembro (04/12/2026 até 14/12/2026)</h1>
-          <span class="countdown-pill" id="eventCountdown">⏳ Encerra em: ...</span>
+          <h1 id="headerEditionTitle">Recarga Milenar - Dezembro</h1>
         </div>
-        <span id="headerEditionDates">Início: 04/12/2026 às 00:00:01 • Encerramento: 14/12/2026 às 23:59:59</span>
+        <span class="brand-period-sub" id="headerEditionPeriod">(04/12/2026 até 14/12/2026)</span>
+        <span class="countdown-pill" id="eventCountdown">⏳ Encerra em: ...</span>
+        <div class="brand-dates-list" id="headerEditionDates">
+          <div>Início: 04/12/2026 às 00:00:01</div>
+          <div>Encerramento: 14/12/2026 às 23:59:59</div>
+        </div>
       </div>
     </div>
     <div class="header-actions">
@@ -508,7 +564,6 @@
         id="campaignSearchInput"
         placeholder="Buscar campanha ou mês (ex: dezembro, janeiro)..."
         oninput="onCampaignSearchInput()"
-        style="min-width: 220px; flex: 1; max-width: 340px;"
       />
     </div>
     <span class="badge badge-muted" id="activeCampaignBadge">Campanha selecionada</span>
@@ -872,7 +927,7 @@
 
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbzo-3jMp4lrPokW0RWhMKWTEUJrIr8Id6txlDcocVnUWmTbSfT7sw7-3HhdCSKF4Lrl/exec";
-  const CACHE_KEY = "recarga_milenar_cache_v10";
+  const CACHE_KEY = "recarga_milenar_cache_v11";
 
   const DEFAULT_CAMPAIGNS = [
     {
@@ -1537,13 +1592,21 @@
     const ranking = computeRanking(filteredRecharges);
 
     const badge = document.getElementById('activeCampaignBadge');
+    const periodEl = document.getElementById('headerEditionPeriod');
     if (activeCamp) {
-      document.getElementById('headerEditionTitle').textContent = `${activeCamp.name} (${formatDateBR(activeCamp.start)} até ${formatDateBR(activeCamp.end)})`;
-      document.getElementById('headerEditionDates').textContent = `Início: ${formatDateBR(activeCamp.start)} às 00:00:01 • Encerramento: ${formatDateBR(activeCamp.end)} às 23:59:59`;
+      document.getElementById('headerEditionTitle').textContent = activeCamp.name;
+      periodEl.textContent = `(${formatDateBR(activeCamp.start)} até ${formatDateBR(activeCamp.end)})`;
+      periodEl.style.display = 'block';
+      document.getElementById('headerEditionDates').innerHTML = `
+        <div>Início: ${formatDateBR(activeCamp.start)} às 00:00:01</div>
+        <div>Encerramento: ${formatDateBR(activeCamp.end)} às 23:59:59</div>
+      `;
       badge.textContent = `Campanha: ${activeCamp.name}`;
     } else {
-      document.getElementById('headerEditionTitle').textContent = 'Recarga Milenar • Todas as Recargas';
-      document.getElementById('headerEditionDates').textContent = 'Exibindo todas as recargas lançadas';
+      document.getElementById('headerEditionTitle').textContent = 'Recarga Milenar';
+      periodEl.textContent = '';
+      periodEl.style.display = 'none';
+      document.getElementById('headerEditionDates').innerHTML = `<div>Exibindo todas as recargas lançadas</div>`;
       badge.textContent = 'Filtro: Todas as Recargas';
     }
 
